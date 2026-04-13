@@ -13,8 +13,11 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
 {
     private readonly IMediator _mediator = mediator;
 
-    public ObservableCollection<CarBrand> Brands { get; set; } = new();
-    public ObservableCollection<CarModel> Models { get; set; } = new();
+    [ObservableProperty]
+    ObservableCollection<CarBrand> brands = new();
+
+    [ObservableProperty]
+    ObservableCollection<CarModel> models = new();
 
     [ObservableProperty]
     CarBrand? selectedCarBrand;
@@ -22,15 +25,23 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
     [RelayCommand]
     public async Task UpdateGroupList()
     {
+        // чтобы не сбросился выбор
         int? currentBrandId = SelectedCarBrand?.Id;
         
-        await GetBrands();
-
-        if (currentBrandId.HasValue)
+        var fetchedBrands = await _mediator.Send(new GetAllCarBrandsRequest());
+        
+        await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            SelectedCarBrand = Brands.FirstOrDefault(b => b.Id == currentBrandId.Value);
-            await GetModels();
-        }
+            // пересоздаем список марок
+            Brands = new ObservableCollection<CarBrand>(fetchedBrands);
+            if (currentBrandId.HasValue)
+            {
+                SelectedCarBrand = Brands.FirstOrDefault(b => b.Id == currentBrandId.Value);
+            }
+        });
+        
+        // принудительно обновляем список машин
+        await GetModels();
     }
 
     [RelayCommand]
@@ -56,29 +67,20 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
                new AddCarModelRequest() { CarModel = new CarModel() { CarBrandId = SelectedCarBrand.Id } });
     }
 
-    private async Task GetBrands()
-    {
-        var brands = await _mediator.Send(new GetAllCarBrandsRequest());
-        await MainThread.InvokeOnMainThreadAsync(() =>
-        {
-            Brands.Clear();
-            foreach (var b in brands) Brands.Add(b);
-        });
-    }
-
     private async Task GetModels()
     {
         if (SelectedCarBrand == null) 
         {
-            await MainThread.InvokeOnMainThreadAsync(() => Models.Clear());
+            await MainThread.InvokeOnMainThreadAsync(() => Models = new ObservableCollection<CarModel>());
             return;
         }
 
-        var models = await _mediator.Send(new GetByBrandCarModelsRequest(SelectedCarBrand.Id));
+        var fetchedModels = await _mediator.Send(new GetByBrandCarModelsRequest(SelectedCarBrand.Id));
+        
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            Models.Clear();
-            foreach (var m in models) Models.Add(m);
+            // пересоздаем весь объект 
+            Models = new ObservableCollection<CarModel>(fetchedModels);
         });
     }
 
