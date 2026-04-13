@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Lab7_8.UI.Pages.CarBrandsWindow"
+             xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
+             x:DataType="models:CarBrandsViewModel"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:convertors="clr-namespace:Lab7_8.UI.ValueConvertors"
+             xmlns:entities="clr-namespace:Lab7_8.Domain.Entities;assembly=Lab7_8.Domain"
+             x:Name="CarBrandsPage"
+             Title="Автомобили">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior 
+            EventName="Appearing"
+            BindingContext="{Binding Source={x:Reference CarBrandsPage}, Path=BindingContext}"
+            Command="{Binding Path=UpdateGroupListCommand}"/>
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <convertors:IsNotNullConvertor x:Key="IsNotNullConverter"/>
+        <convertors:PriceToColorConvertor x:Key="PriceToColorConvertor"/>
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Добавить марку" Command="{Binding AddCarBrandCommand}" />
+        <ToolbarItem Text="Добавить авто" Command="{Binding AddCarModelCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Content>
+        <Grid RowDefinitions="Auto,Auto,*" Margin="10">
+            
+            <Picker Grid.Row="0"
+                Title="Выберите марку авто"
+                ItemsSource="{Binding Brands}"
+                SelectedItem="{Binding SelectedCarBrand}"
+                ItemDisplayBinding="{Binding Name}">
+                <Picker.Behaviors>
+                    <toolkit:EventToCommandBehavior 
+                        EventName="SelectedIndexChanged"
+                        BindingContext="{Binding Source={x:Reference CarBrandsPage}, Path=BindingContext}"
+                        Command="{Binding Path=UpdateMembersListCommand}"/>
+                </Picker.Behaviors>
+            </Picker>
+
+            <Border Margin="0, 15, 0, 15"
+                    Grid.Row="1"
+                    IsVisible="{Binding SelectedCarBrand, Converter={StaticResource IsNotNullConverter}}">
+                <VerticalStackLayout Padding="10" Spacing="5">
+                    <Label Text="{Binding Path=SelectedCarBrand.Name, StringFormat='Марка: {0}'}" FontAttributes="Bold" FontSize="16"/>
+                    <Label Text="{Binding Path=SelectedCarBrand.Country, StringFormat='Страна производства: {0}'}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <ScrollView Grid.Row="2"
+                        IsVisible="{Binding SelectedCarBrand, Converter={StaticResource IsNotNullConverter}}">
+                <CollectionView ItemsSource="{Binding Models}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="entities:CarModel">
+                            <VerticalStackLayout>
+                                <!-- Конвертер красит фон, если цена ниже 10 000 -->
+                                <Border Padding="10" Margin="0,5,0,5"
+                                        BackgroundColor="{Binding Price, Converter={StaticResource PriceToColorConvertor}}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="7"/>
+                                    </Border.StrokeShape>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type models:CarBrandsViewModel}}, Path=ShowDetailsCommand}"
+                                            CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
+
+                                    <Border.Content>
+                                        <Grid ColumnDefinitions="80, *" RowDefinitions="Auto, Auto, Auto">
+                                            <Image Grid.RowSpan="3" Grid.Column="0" Source="{Binding ImagePath}" WidthRequest="70" HeightRequest="70" Aspect="AspectFill" Margin="0,0,10,0"/>
+                                            
+                                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="16"/>
+                                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Price, StringFormat='Цена: {0:C}'}" TextColor="DarkRed" FontAttributes="Bold"/>
+                                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Year, StringFormat='Год: {0}'}"/>
+                                        </Grid>
+                                    </Border.Content>
+                                </Border>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+        </Grid>
+    </ContentPage.Content>
+</ContentPage>

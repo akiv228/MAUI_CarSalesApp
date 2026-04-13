@@ -1,0 +1,152 @@
+## Игнорирование файлов и папок для .NET MAUI проектов
+
+# Общие для .NET
+*.swp
+*.lock.json
+*.user
+*.userosscache
+*.suo
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdf
+*.ldf
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Папки сборки
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+# NuGet packages
+packages/
+*.nupkg
+
+# Visual Studio
+.vs/
+.idea/
+*.csproj.user
+*.csproj.user.*
+*.csproj.sqlite
+*.sln.docstates
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Проектные файлы
+**/Properties/launchSettings.json
+**/appsettings.Development.json
+
+# Папки с зависимостями
+node_modules/
+jspm_packages/
+
+# Папки платформ MAUI
+**/Platforms/Android/**/Resources/Resource.designer.cs
+**/Platforms/Android/obj/
+**/Platforms/Android/bin/
+**/Platforms/iOS/obj/
+**/Platforms/iOS/bin/
+**/Platforms/Windows/obj/
+**/Platforms/Windows/bin/
+**/Platforms/MacCatalyst/obj/
+**/Platforms/MacCatalyst/bin/
+
+# MAUI специфичное
+**/Resources/raw/
+**/Resources/drawable/
+**/Resources/mipmap-*/
+**/Resources/values/
+
+# Android
+*.apk
+*.aab
+*.keystore
+*.jks
+proguard.cfg
+proguard-project.txt
+
+# iOS
+*.dSYM
+*.ipa
+*.xcarchive
+*.app
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+*.app/Contents
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Logs and databases
+*.log
+*.sqlite
+*.db
+
+# Temp files
+*.tmp
+*.temp
+*.cache
+*.pid
+*.seed
+*.pid.lock
+
+# User-specific files
+*.rsuser
+*.vsp
+*.psess
+*.vspx
+*.sap
+*.vsp.cc
+*.psess.cc
+
+# VS Code settings
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# Coverage reports
+coverage/
+*.coverage
+*.coveragexml
+
+# Publish output
+publish/
+PublishScripts/
+
+# Backup files
+*.bak
+*.orig
+*.old
+
+# Certificate files
+*.pfx
+*.p12
+
+# MAUI specific
+*.userprefs
+*.usertasks
+*.pidb
+*.booproj
+
+# Настройки IDE
+.vs/
+.idea/
+*.swp
+*.swo
+*~

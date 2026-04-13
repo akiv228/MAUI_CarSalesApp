@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Lab7_8.UI.Pages.AddOrEditCarBrandWindow"
+             xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
+             x:DataType="models:AddCarBrandViewModel"
+             Title="Добавление/Ред. Марки">
+    
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Сохранить" Command="{Binding AddOrEditCarBrandCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Content>
+        <VerticalStackLayout>
+            <Border Margin="10" Padding="15">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Название марки:" FontAttributes="Bold"/>
+                    <Entry Placeholder="Например: Toyota" Text="{Binding Name}" />
+                    
+                    <Label Text="Страна производства:" FontAttributes="Bold"/>
+                    <Entry Placeholder="Например: Япония" Text="{Binding Country}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ContentPage.Content>
+</ContentPage>

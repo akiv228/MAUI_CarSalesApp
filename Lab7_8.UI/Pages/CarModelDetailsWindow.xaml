@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Lab7_8.UI.Pages.CarModelDetailsWindow"
+             xmlns:convertors="clr-namespace:Lab7_8.UI.ValueConvertors"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
+             x:Name="CarModelDetailsPage"
+             x:DataType="models:CarModelDetailsViewModel"
+             Title="Детали объявления">
+    
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior 
+            EventName="Appearing"
+            BindingContext="{Binding Source={x:Reference CarModelDetailsPage}, Path=BindingContext}"
+            Command="{Binding Path=GetByIdCarModelCommand}"/>
+    </ContentPage.Behaviors>
+
+    <ContentPage.Resources>
+        <convertors:YearToStringConvertor x:Key="YearToStringConverter" />
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Редактировать" Command="{Binding EditCarModelCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Content>
+        <ScrollView>
+            <VerticalStackLayout>
+                <Image Source="{Binding ImagePath}" HeightRequest="250" Aspect="AspectFill" Margin="0,0,0,10"/>
+                
+                <Frame Padding="15" Margin="15" CornerRadius="10">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding Name}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center"/>
+                        
+                        <BoxView HeightRequest="1" Color="LightGray" Margin="0,5"/>
+
+                        <Label Text="{Binding Price, StringFormat='Цена: {0:C}'}" FontSize="18" TextColor="DarkRed" FontAttributes="Bold"/>
+                        <Label Text="{Binding Year, Converter={StaticResource YearToStringConverter}, StringFormat='Год выпуска: {0}'}" FontSize="16"/>
+                        <Label Text="{Binding EngineVolume, StringFormat='Объем двигателя: {0} л.'}" FontSize="16"/>
+                        <Label Text="{Binding Condition, StringFormat='Состояние: {0}'}" FontSize="16"/>
+                        <Label Text="{Binding Transmission, StringFormat='КПП: {0}'}" FontSize="16"/>
+                        <Label Text="{Binding FuelType, StringFormat='Топливо: {0}'}" FontSize="16"/>
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
