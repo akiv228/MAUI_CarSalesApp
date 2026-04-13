@@ -20,6 +20,7 @@
     <ContentPage.Resources>
         <convertors:IsNotNullConvertor x:Key="IsNotNullConverter"/>
         <convertors:PriceToColorConvertor x:Key="PriceToColorConvertor"/>
+        <convertors:ImagePathConverter x:Key="ImagePathConverter"/>
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
@@ -72,8 +73,7 @@
 
                                     <Border.Content>
                                         <Grid ColumnDefinitions="80, *" RowDefinitions="Auto, Auto, Auto">
-                                            <Image Grid.RowSpan="3" Grid.Column="0" Source="{Binding ImagePath}" WidthRequest="70" HeightRequest="70" Aspect="AspectFill" Margin="0,0,10,0"/>
-                                            
+                                            <Image Grid.RowSpan="3" Grid.Column="0" Source="{Binding ImagePath, Converter={StaticResource ImagePathConverter}}" WidthRequest="70" HeightRequest="70" Aspect="AspectFill" Margin="0,0,10,0"/>
                                             <Label Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="16"/>
                                             <Label Grid.Row="1" Grid.Column="1" Text="{Binding Price, StringFormat='Цена: ${0:N0}'}" TextColor="DarkRed" FontAttributes="Bold"/>
                                             <Label Grid.Row="2" Grid.Column="1" Text="{Binding Year, StringFormat='Год: {0}'}"/>
