@@ -9,8 +9,16 @@ public static class DbInitializer
     public static async Task Initialize(IServiceProvider services)
     {
         var unitOfWork = services.GetRequiredService<IUnitOfWork>();
-        await unitOfWork.DeleteDataBaseAsync();
+        
         await unitOfWork.CreateDataBaseAsync();
+
+        var existingBrands = await unitOfWork.CarBrandRepository.ListAllAsync();
+        if (existingBrands.Any())
+        {
+          
+            return; 
+        }
+
         var random = new Random();
 
         for (int i = 1; i <= 3; i++)
@@ -44,7 +52,7 @@ public static class DbInitializer
                     Condition = conditions[random.Next(conditions.Length)],
                     Transmission = transmissions[random.Next(transmissions.Length)],
                     FuelType = fuels[random.Next(fuels.Length)],
-                    ImagePath = "dotnet_bot.jpg"
+                    ImagePath = "default_image.jpg"
                 });
             }
         }

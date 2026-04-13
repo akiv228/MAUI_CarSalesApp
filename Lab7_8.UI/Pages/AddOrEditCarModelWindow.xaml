@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:DataType="models:AddOrEditCarModelViewModel"
-             Title="Add/Edit car model">
+             Title="Car model">
     
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Сохранить" Command="{Binding AddOrEditCarModelCommand}" />
