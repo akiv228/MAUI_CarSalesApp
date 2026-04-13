@@ -21,7 +21,7 @@ public partial class AddOrEditCarModelViewModel(IMediator mediator) : Observable
     [ObservableProperty] string fuelType = "Бензин";
     [ObservableProperty] string imagePath = DEFAULT_IMAGE;
 
-    // ДОБАВЛЕНО СВОЙСТВО:
+    
     [ObservableProperty] string pickerTitle = "Выберите марку авто";
 
     public ObservableCollection<CarBrand> CarBrands { get; set; } = new();
@@ -46,11 +46,11 @@ public partial class AddOrEditCarModelViewModel(IMediator mediator) : Observable
         {
             SelectedCarBrand = await mediator.Send(new GetByIdCarBrandRequest(_request.CarModel.CarBrandId));
             IsBrandIdChangeable = false;
-            PickerTitle = "Марка авто выбрана"; // Меняем заголовок
+            PickerTitle = "Марка авто выбрана"; 
         }
         else if (_request.CarModel.CarBrandId != 0)
         {
-            PickerTitle = $"Изначально выбрана марка ID: {_request.CarModel.CarBrandId}"; // Меняем заголовок при редактировании
+            PickerTitle = $"Изначально выбрана марка ID: {_request.CarModel.CarBrandId}"; 
         }
 
         await GetBrands();

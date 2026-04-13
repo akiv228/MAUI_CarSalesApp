@@ -25,22 +25,25 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
     [RelayCommand]
     public async Task UpdateGroupList()
     {
-        // чтобы не сбросился выбор
+        
         int? currentBrandId = SelectedCarBrand?.Id;
         
         var fetchedBrands = await _mediator.Send(new GetAllCarBrandsRequest());
         
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            // пересоздаем список марок
             Brands = new ObservableCollection<CarBrand>(fetchedBrands);
             if (currentBrandId.HasValue)
             {
+                // на мгновени отвязка старых данных
+                SelectedCarBrand = null; 
+                
+                // сразу привязка обратно
                 SelectedCarBrand = Brands.FirstOrDefault(b => b.Id == currentBrandId.Value);
             }
         });
         
-        // принудительно обновляем список машин
+        // обновлем список принудительно
         await GetModels();
     }
 
