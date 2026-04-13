@@ -5,7 +5,7 @@
              xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:DataType="models:AddOrEditCarModelViewModel"
-             Title="Добавление/Ред. Объявления">
+             Title="Add/Edit car model">
     
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Сохранить" Command="{Binding AddOrEditCarModelCommand}" />
@@ -36,13 +36,13 @@
                         <Entry Placeholder="2.5" Text="{Binding EngineVolume}" Keyboard="Numeric" />
                         
                         <Label Text="Состояние:" FontAttributes="Bold"/>
-                        <Entry Placeholder="Новая или Б/У" Text="{Binding Condition}" />
+                        <Picker ItemsSource="{Binding ConditionsList}" SelectedItem="{Binding SelectedCondition}" />
                         
                         <Label Text="КПП:" FontAttributes="Bold"/>
-                        <Entry Placeholder="Автомат или Ручная" Text="{Binding Transmission}" />
+                        <Picker ItemsSource="{Binding TransmissionsList}" SelectedItem="{Binding SelectedTransmission}" />
                         
                         <Label Text="Тип топлива:" FontAttributes="Bold"/>
-                        <Entry Placeholder="Бензин / Дизель / Электро" Text="{Binding FuelType}" />
+                        <Picker ItemsSource="{Binding FuelTypesList}" SelectedItem="{Binding SelectedFuelType}" />
 
                         <Label Text="Фотография:" FontAttributes="Bold" Margin="0,10,0,0"/>
                         <Image Source="{Binding ImagePath}" HeightRequest="150" Aspect="AspectFit"/>

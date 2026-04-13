@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lab7_8.Application.CarModelUseCases.Commands;
 using Lab7_8.Application.CarModelUseCases.Queries;
+using Lab7_8.Domain.Entities;
 using Lab7_8.UI.Pages;
 
 namespace Lab7_8.UI.ViewModels;
@@ -15,9 +16,9 @@ public partial class CarModelDetailsViewModel(IMediator mediator) : ObservableOb
     [ObservableProperty] decimal price;
     [ObservableProperty] int year;
     [ObservableProperty] double engineVolume;
-    [ObservableProperty] string condition;
-    [ObservableProperty] string transmission;
-    [ObservableProperty] string fuelType;
+    [ObservableProperty] string conditionStr;
+    [ObservableProperty] string transmissionStr;
+    [ObservableProperty] string fuelTypeStr;
     [ObservableProperty] string imagePath;
 
     [RelayCommand]
@@ -28,10 +29,17 @@ public partial class CarModelDetailsViewModel(IMediator mediator) : ObservableOb
         Price = CarModel.Price;
         Year = CarModel.Year;
         EngineVolume = CarModel.EngineVolume;
-        Condition = CarModel.Condition;
-        Transmission = CarModel.Transmission;
-        FuelType = CarModel.FuelType;
         ImagePath = CarModel.ImagePath;
+
+        ConditionStr = CarModel.Condition == CarCondition.New ? "Новая" : "Б/У";
+        TransmissionStr = CarModel.Transmission == Transmission.Manual ? "Ручная" : "Автомат";
+        FuelTypeStr = CarModel.FuelType switch
+        {
+            FuelType.Diesel => "Дизель",
+            FuelType.Electric => "Электро",
+            FuelType.Hybrid => "Гибрид",
+            _ => "Бензин"
+        };
     }
 
     [RelayCommand]
@@ -43,7 +51,6 @@ public partial class CarModelDetailsViewModel(IMediator mediator) : ObservableOb
         });
     }
 
-
     [RelayCommand]
     async Task DeleteCarModel()
     {
@@ -51,7 +58,7 @@ public partial class CarModelDetailsViewModel(IMediator mediator) : ObservableOb
         if (confirm)
         {
             await mediator.Send(new DeleteCarModelRequest(CarModel));
-            await Shell.Current.GoToAsync(".."); // возврат на главную страницу 
+            await Shell.Current.GoToAsync(".."); 
         }
     }
 }

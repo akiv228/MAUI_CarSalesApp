@@ -8,7 +8,7 @@
              xmlns:convertors="clr-namespace:Lab7_8.UI.ValueConvertors"
              xmlns:entities="clr-namespace:Lab7_8.Domain.Entities;assembly=Lab7_8.Domain"
              x:Name="CarBrandsPage"
-             Title="Автомобили">
+             Title="AV.BY">
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior 
@@ -23,8 +23,8 @@
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Добавить марку" Command="{Binding AddCarBrandCommand}" />
-        <ToolbarItem Text="Добавить авто" Command="{Binding AddCarModelCommand}" />
+        <ToolbarItem Text="Add car brand" Command="{Binding AddCarBrandCommand}" />
+        <ToolbarItem Text="Add car" Command="{Binding AddCarModelCommand}" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Content>
@@ -58,7 +58,7 @@
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="entities:CarModel">
                             <VerticalStackLayout>
-                                <!-- Конвертер красит фон, если цена ниже 10 000 -->
+                                <!-- красит фон, если цена ниже 10 000 -->
                                 <Border Padding="10" Margin="0,5,0,5"
                                         BackgroundColor="{Binding Price, Converter={StaticResource PriceToColorConvertor}}">
                                     <Border.StrokeShape>
@@ -75,7 +75,7 @@
                                             <Image Grid.RowSpan="3" Grid.Column="0" Source="{Binding ImagePath}" WidthRequest="70" HeightRequest="70" Aspect="AspectFill" Margin="0,0,10,0"/>
                                             
                                             <Label Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="16"/>
-                                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Price, StringFormat='Цена: {0:C}'}" TextColor="DarkRed" FontAttributes="Bold"/>
+                                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Price, StringFormat='Цена: ${0:N0}'}" TextColor="DarkRed" FontAttributes="Bold"/>
                                             <Label Grid.Row="2" Grid.Column="1" Text="{Binding Year, StringFormat='Год: {0}'}"/>
                                         </Grid>
                                     </Border.Content>

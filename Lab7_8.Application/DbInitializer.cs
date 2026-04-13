@@ -1,3 +1,5 @@
+using Lab7_8.Domain.Abstractions;
+using Lab7_8.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Lab7_8.Application;
@@ -23,9 +25,9 @@ public static class DbInitializer
         }
         await unitOfWork.SaveAllAsync();
 
-        string[] conditions = { "Новая", "Б/У" };
-        string[] transmissions = { "Автомат", "Ручная" };
-        string[] fuels = { "Бензин", "Дизель", "Электро" };
+        CarCondition[] conditions = { CarCondition.New, CarCondition.Used };
+        Transmission[] transmissions = { Transmission.Automatic, Transmission.Manual };
+        FuelType[] fuels = { FuelType.Petrol, FuelType.Diesel, FuelType.Electric };
 
         for (int i = 1; i <= 3; ++i)
         {
@@ -36,13 +38,13 @@ public static class DbInitializer
                     Id = (i - 1) * 5 + (j + 1),
                     CarBrandId = i,
                     Name = $"Модель {j + 1}",
-                    Price = random.Next(5000, 50000), // Цена
-                    Year = random.Next(2010, 2024), // Год
-                    EngineVolume = Math.Round(random.NextDouble() * (5.0 - 1.0) + 1.0, 1), // Объем
+                    Price = random.Next(5000, 50000), 
+                    Year = random.Next(2010, 2024),
+                    EngineVolume = Math.Round(random.NextDouble() * (5.0 - 1.0) + 1.0, 1),
                     Condition = conditions[random.Next(conditions.Length)],
                     Transmission = transmissions[random.Next(transmissions.Length)],
                     FuelType = fuels[random.Next(fuels.Length)],
-                    ImagePath = "default_image.jpg"
+                    ImagePath = "dotnet_bot.jpg"
                 });
             }
         }

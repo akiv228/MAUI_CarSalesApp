@@ -4,7 +4,7 @@
              x:Class="Lab7_8.UI.Pages.AddOrEditCarBrandWindow"
              xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
              x:DataType="models:AddCarBrandViewModel"
-             Title="Добавление/Ред. Марки">
+             Title="Add/Edit Car brand">
     
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Сохранить" Command="{Binding AddOrEditCarBrandCommand}" />

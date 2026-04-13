@@ -20,12 +20,19 @@ public partial class AddCarBrandViewModel(IMediator mediator) : ObservableObject
         Country = _request.CarBrand.Country;
     }
 
+
     [RelayCommand]
     public async Task AddOrEditCarBrand()
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
             await Shell.Current.DisplayAlert("Ошибка", "Название не может быть пустым.", "OK");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Country))
+        {
+            await Shell.Current.DisplayAlert("Ошибка", "Страна не может быть пустой.", "OK");
             return;
         }
 
