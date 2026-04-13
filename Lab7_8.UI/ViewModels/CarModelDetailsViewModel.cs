@@ -42,4 +42,16 @@ public partial class CarModelDetailsViewModel(IMediator mediator) : ObservableOb
             { "Request", new EditCarModelRequest() { CarModel = CarModel } }
         });
     }
+
+
+    [RelayCommand]
+    async Task DeleteCarModel()
+    {
+        bool confirm = await Shell.Current.DisplayAlert("Удаление", "Вы точно хотите удалить это объявление?", "Да", "Отмена");
+        if (confirm)
+        {
+            await mediator.Send(new DeleteCarModelRequest(CarModel));
+            await Shell.Current.GoToAsync(".."); // возврат на главную страницу 
+        }
+    }
 }

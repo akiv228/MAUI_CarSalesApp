@@ -20,8 +20,12 @@
         <convertors:YearToStringConvertor x:Key="YearToStringConverter" />
     </ContentPage.Resources>
 
+
     <ContentPage.ToolbarItems>
+        <!-- Кнопка редактирования -->
         <ToolbarItem Text="Редактировать" Command="{Binding EditCarModelCommand}" />
+        <!-- Кнопка удаления -->
+        <ToolbarItem Text="Удалить" Command="{Binding DeleteCarModelCommand}" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Content>

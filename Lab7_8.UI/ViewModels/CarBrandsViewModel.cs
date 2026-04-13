@@ -20,7 +20,18 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
     CarBrand? selectedCarBrand;
 
     [RelayCommand]
-    public async Task UpdateGroupList() => await GetBrands();
+    public async Task UpdateGroupList()
+    {
+        int? currentBrandId = SelectedCarBrand?.Id;
+        
+        await GetBrands();
+
+        if (currentBrandId.HasValue)
+        {
+            SelectedCarBrand = Brands.FirstOrDefault(b => b.Id == currentBrandId.Value);
+            await GetModels();
+        }
+    }
 
     [RelayCommand]
     public async Task UpdateMembersList() => await GetModels();
@@ -29,14 +40,12 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
     public async Task ShowDetails(CarModel model)
     {
         await GotoDetailsPage(model);
-        await GetModels();
     }
 
     [RelayCommand]
     public async Task AddCarBrand()
     {
         await GoToAddOrEditPage(nameof(AddOrEditCarBrandWindow), new AddCarBrandRequest() { CarBrand = new CarBrand() });
-        await GetBrands();
     }
 
     [RelayCommand]
@@ -45,7 +54,6 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
         if (SelectedCarBrand is null) return;
         await GoToAddOrEditPage(nameof(AddOrEditCarModelWindow),
                new AddCarModelRequest() { CarModel = new CarModel() { CarBrandId = SelectedCarBrand.Id } });
-        await GetModels();
     }
 
     private async Task GetBrands()
@@ -60,7 +68,12 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
 
     private async Task GetModels()
     {
-        if (SelectedCarBrand == null) return;
+        if (SelectedCarBrand == null) 
+        {
+            await MainThread.InvokeOnMainThreadAsync(() => Models.Clear());
+            return;
+        }
+
         var models = await _mediator.Send(new GetByBrandCarModelsRequest(SelectedCarBrand.Id));
         await MainThread.InvokeOnMainThreadAsync(() =>
         {

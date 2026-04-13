@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lab7_8.Application.CarBrandUseCases.Commands;
+using Lab7_8.Application.CarBrandUseCases.Queries;
 
 namespace Lab7_8.UI.ViewModels;
 
@@ -22,15 +23,30 @@ public partial class AddCarBrandViewModel(IMediator mediator) : ObservableObject
     [RelayCommand]
     public async Task AddOrEditCarBrand()
     {
-        if (string.IsNullOrEmpty(Name))
+        if (string.IsNullOrWhiteSpace(Name))
         {
             await Shell.Current.DisplayAlert("Ошибка", "Название не может быть пустым.", "OK");
             return;
         }
 
-        _request.CarBrand.Name = Name;
-        _request.CarBrand.Country = Country;
-        await mediator.Send(_request);
+        // Получаем все марки, чтобы проверить, существует ли введенное имя
+        var allBrands = await mediator.Send(new GetAllCarBrandsRequest());
+        var existingBrand = allBrands.FirstOrDefault(b => b.Name.Equals(Name, StringComparison.OrdinalIgnoreCase));
+
+        if (existingBrand != null)
+        {
+            // Если марка существует, обновляем ей страну и отправляем запрос на редактирование
+            existingBrand.Country = Country;
+            await mediator.Send(new EditCarBrandRequest() { CarBrand = existingBrand });
+        }
+        else
+        {
+            // Если такой марки нет, создаем новую
+            _request.CarBrand.Name = Name;
+            _request.CarBrand.Country = Country;
+            await mediator.Send(_request); // Здесь отправляется AddCarBrandRequest, переданный из главной страницы
+        }
+
         await GoBack();
     }
 
