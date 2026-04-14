@@ -10,15 +10,18 @@ namespace Lab7_8.UI.ViewModels;
 public partial class AddOrEditCarModelViewModel(IMediator mediator) : ObservableObject, IQueryAttributable
 {
     IAddOrEditCarModelRequest _request;
-
-    // Сюда будем сохранять выбранный файл до момента нажатия "Сохранить"
     private FileResult? _pickedFile;
+    private const string DEFAULT_IMAGE_VAL = "default_image.jpg";
+
+    [ObservableProperty] bool isBusy;
 
     [ObservableProperty] string name = "";
     [ObservableProperty] decimal price;
     [ObservableProperty] int year = DateTime.Now.Year;
     [ObservableProperty] double engineVolume;
-    [ObservableProperty] string imagePath = "";
+    
+
+    [ObservableProperty] string imagePath = DEFAULT_IMAGE_VAL;
 
     [ObservableProperty] string selectedCondition = "Б/У";
     [ObservableProperty] string selectedTransmission = "Автомат";
@@ -38,98 +41,112 @@ public partial class AddOrEditCarModelViewModel(IMediator mediator) : Observable
         _request = query["Request"] as IAddOrEditCarModelRequest;
         if (_request == null) return;
 
-        Name = _request.CarModel.Name;
+        Name = _request.CarModel.Name ?? "";
         Price = _request.CarModel.Price;
         Year = _request.CarModel.Year == 0 ? DateTime.Now.Year : _request.CarModel.Year;
         EngineVolume = _request.CarModel.EngineVolume;
-        ImagePath = _request.CarModel.ImagePath;
+
+        ImagePath = string.IsNullOrEmpty(_request.CarModel.ImagePath) ? DEFAULT_IMAGE_VAL : _request.CarModel.ImagePath;
 
         SelectedCondition = _request.CarModel.Condition == CarCondition.New ? "Новая" : "Б/У";
         SelectedTransmission = _request.CarModel.Transmission == Transmission.Manual ? "Ручная" : "Автомат";
-        SelectedFuelType = _request.CarModel.FuelType switch
-        {
-            FuelType.Diesel => "Дизель",
-            FuelType.Electric => "Электро",
-            FuelType.Hybrid => "Гибрид",
-            _ => "Бензин"
-        };
+        SelectedFuelType = _request.CarModel.FuelType switch { FuelType.Diesel => "Дизель", FuelType.Electric => "Электро", FuelType.Hybrid => "Гибрид", _ => "Бензин" };
 
         await GetBrands();
 
         if (_request.CarModel.CarBrandId != 0)
         {
             SelectedCarBrand = CarBrands.FirstOrDefault(b => b.Id == _request.CarModel.CarBrandId);
-            if (string.IsNullOrEmpty(_request.CarModel.Name))
-            {
-                IsBrandIdChangeable = false;
-                PickerTitle = "Марка авто зафиксирована";
-            }
-            else PickerTitle = "Марка автомобиля";
+            if (string.IsNullOrEmpty(_request.CarModel.Name)) IsBrandIdChangeable = false;
         }
-        else PickerTitle = "Выберите марку авто";
-    }
-
-    [RelayCommand]
-    public async Task GetBrands()
-    {
-        var brands = await mediator.Send(new GetAllCarBrandsRequest());
-        await MainThread.InvokeOnMainThreadAsync(() =>
-        {
-            CarBrands.Clear();
-            foreach (var b in brands) CarBrands.Add(b);
-        });
     }
 
     [RelayCommand]
     public async Task AddOrEditCarModel()
     {
-        if (SelectedCarBrand == null) { await Shell.Current.DisplayAlert("Ошибка", "Выберите марку автомобиля", "OK"); return; }
-        if (string.IsNullOrWhiteSpace(Name)) { await Shell.Current.DisplayAlert("Ошибка", "Имя не может быть пустым", "OK"); return; }
-        if (Price <= 0) { await Shell.Current.DisplayAlert("Ошибка", "Цена должна быть больше нуля", "OK"); return; }
+        if (IsBusy) return;
+
+        if (SelectedCarBrand == null) { await Shell.Current.DisplayAlert("Ошибка", "Выберите марку", "OK"); return; }
+        if (string.IsNullOrWhiteSpace(Name)) { await Shell.Current.DisplayAlert("Ошибка", "Имя пустое", "OK"); return; }
+        if (Price <= 0) { await Shell.Current.DisplayAlert("Ошибка", "Цена <= 0", "OK"); return; }
         if (Year < 1900 || Year > DateTime.Now.Year + 1) { await Shell.Current.DisplayAlert("Ошибка", "Введите корректный год выпуска", "OK"); return; }
         if (EngineVolume <= 0) { await Shell.Current.DisplayAlert("Ошибка", "Объем двигателя должен быть больше нуля", "OK"); return; }
-        
-        _request.CarModel.Name = Name;
-        _request.CarModel.Price = Price;
-        _request.CarModel.Year = Year;
-        _request.CarModel.EngineVolume = EngineVolume;
-        _request.CarModel.CarBrandId = SelectedCarBrand.Id;
 
-        _request.CarModel.Condition = SelectedCondition == "Новая" ? CarCondition.New : CarCondition.Used;
-        _request.CarModel.Transmission = SelectedTransmission == "Ручная" ? Transmission.Manual : Transmission.Automatic;
-        _request.CarModel.FuelType = SelectedFuelType switch { "Дизель" => FuelType.Diesel, "Электро" => FuelType.Electric, "Гибрид" => FuelType.Hybrid, _ => FuelType.Petrol };
-
-        await mediator.Send(_request);
-
-        if (_pickedFile != null)
+        try 
         {
-            string targetFolder = Path.Combine(FileSystem.AppDataDirectory, "Images");
-            Directory.CreateDirectory(targetFolder);
+            IsBusy = true;
 
-            string extension = Path.GetExtension(_pickedFile.FileName); 
-            string targetFile = Path.Combine(targetFolder, $"{_request.CarModel.Id}{extension}");
+            _request.CarModel.Name = Name;
+            _request.CarModel.Price = Price;
+            _request.CarModel.Year = Year;
+            _request.CarModel.EngineVolume = EngineVolume;
+            _request.CarModel.CarBrandId = SelectedCarBrand.Id;
+           
+            _request.CarModel.ImagePath = ImagePath ?? DEFAULT_IMAGE_VAL;
 
-            using (var sourceStream = await _pickedFile.OpenReadAsync())
-            using (var destinationStream = File.Create(targetFile))
+            _request.CarModel.Condition = SelectedCondition == "Новая" ? CarCondition.New : CarCondition.Used;
+            _request.CarModel.Transmission = SelectedTransmission == "Ручная" ? Transmission.Manual : Transmission.Automatic;
+            _request.CarModel.FuelType = SelectedFuelType switch { "Дизель" => FuelType.Diesel, "Электро" => FuelType.Electric, "Гибрид" => FuelType.Hybrid, _ => FuelType.Petrol };
+
+            
+            if (_request is AddCarModelRequest addReq) await mediator.Send(addReq);
+            else if (_request is EditCarModelRequest editReq) await mediator.Send(editReq);
+
+    
+            if (_pickedFile != null)
             {
-                await sourceStream.CopyToAsync(destinationStream);
-            }
-            _request.CarModel.ImagePath = targetFile;
-            await mediator.Send(new EditCarModelRequest() { CarModel = _request.CarModel });
-        }
+                string targetFolder = Path.Combine(FileSystem.AppDataDirectory, "Images");
+                Directory.CreateDirectory(targetFolder);
 
-        await GoBack();
+                string extension = Path.GetExtension(_pickedFile.FileName);
+                string targetFile = Path.Combine(targetFolder, $"{_request.CarModel.Id}{extension}");
+
+                using (var sourceStream = await _pickedFile.OpenReadAsync())
+                using (var destinationStream = File.Create(targetFile))
+                {
+                    await sourceStream.CopyToAsync(destinationStream);
+                }
+
+                _request.CarModel.ImagePath = targetFile;
+                await mediator.Send(new EditCarModelRequest() { CarModel = _request.CarModel });
+            }
+
+            await GoBack();
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlert("Критическая ошибка", ex.Message, "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task GetBrands()
+    {
+        var brandsList = await mediator.Send(new GetAllCarBrandsRequest());
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            CarBrands.Clear();
+            foreach (var b in brandsList) CarBrands.Add(b);
+        });
     }
 
     [RelayCommand]
     async Task SelectImage()
     {
-        var result = await FilePicker.PickAsync(new PickOptions { FileTypes = FilePickerFileType.Images, PickerTitle = "Выберите фото авто" });
-        if (result != null)
+        try
         {
-            _pickedFile = result;
-            ImagePath = result.FullPath; 
+            var result = await FilePicker.PickAsync(new PickOptions { FileTypes = FilePickerFileType.Images });
+            if (result != null)
+            {
+                _pickedFile = result;
+                ImagePath = result.FullPath; 
+            }
         }
+        catch { }
     }
 
     [RelayCommand]

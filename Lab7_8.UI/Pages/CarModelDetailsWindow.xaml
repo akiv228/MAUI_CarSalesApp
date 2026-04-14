@@ -7,7 +7,7 @@
              xmlns:models="clr-namespace:Lab7_8.UI.ViewModels"
              x:Name="CarModelDetailsPage"
              x:DataType="models:CarModelDetailsViewModel"
-             Title="Детали объявления">
+             Title="Details">
     
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior 
@@ -23,8 +23,8 @@
 
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Редактировать" Command="{Binding EditCarModelCommand}" />
-        <ToolbarItem Text="Удалить" Command="{Binding DeleteCarModelCommand}" />
+        <ToolbarItem Text="Edit" Command="{Binding EditCarModelCommand}" />
+        <ToolbarItem Text="Delete" Command="{Binding DeleteCarModelCommand}" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Content>

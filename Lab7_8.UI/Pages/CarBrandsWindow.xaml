@@ -29,7 +29,7 @@
     </ContentPage.ToolbarItems>
 
     <ContentPage.Content>
-        <Grid RowDefinitions="Auto,Auto,*" Margin="10">
+        <Grid RowDefinitions="Auto, Auto, Auto, *" Margin="10">
             
             <Picker Grid.Row="0"
                 Title="Выберите марку авто"
@@ -53,13 +53,27 @@
                 </VerticalStackLayout>
             </Border>
 
-            <ScrollView Grid.Row="2"
+            <HorizontalStackLayout Grid.Row="2" Spacing="10" Margin="0, 0, 0, 15"
+                                   IsVisible="{Binding SelectedCarBrand, Converter={StaticResource IsNotNullConverter}}">
+                <Label Text="Сортировка:" VerticalOptions="Center" FontAttributes="Bold"/>
+                <Picker Title="Сортировка"
+                        WidthRequest="200"
+                        ItemsSource="{Binding SortOptions}"
+                        SelectedItem="{Binding SelectedSortOption}">
+                    <Picker.Behaviors>
+                        <toolkit:EventToCommandBehavior 
+                            EventName="SelectedIndexChanged"
+                            Command="{Binding ApplySortCommand}"/>
+                    </Picker.Behaviors>
+                </Picker>
+            </HorizontalStackLayout>
+
+            <ScrollView Grid.Row="3"
                         IsVisible="{Binding SelectedCarBrand, Converter={StaticResource IsNotNullConverter}}">
                 <CollectionView ItemsSource="{Binding Models}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="entities:CarModel">
                             <VerticalStackLayout>
-                                <!-- красит фон, если цена ниже 10 000 -->
                                 <Border Padding="10" Margin="0,5,0,5"
                                         BackgroundColor="{Binding Price, Converter={StaticResource PriceToColorConvertor}}">
                                     <Border.StrokeShape>
@@ -74,6 +88,7 @@
                                     <Border.Content>
                                         <Grid ColumnDefinitions="80, *" RowDefinitions="Auto, Auto, Auto">
                                             <Image Grid.RowSpan="3" Grid.Column="0" Source="{Binding ImagePath, Converter={StaticResource ImagePathConverter}}" WidthRequest="70" HeightRequest="70" Aspect="AspectFill" Margin="0,0,10,0"/>
+                                            
                                             <Label Grid.Row="0" Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="16"/>
                                             <Label Grid.Row="1" Grid.Column="1" Text="{Binding Price, StringFormat='Цена: ${0:N0}'}" TextColor="DarkRed" FontAttributes="Bold"/>
                                             <Label Grid.Row="2" Grid.Column="1" Text="{Binding Year, StringFormat='Год: {0}'}"/>

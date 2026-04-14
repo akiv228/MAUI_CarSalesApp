@@ -7,15 +7,25 @@ public class ImagePathConverter : IValueConverter
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         string? path = value as string;
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+
+        if (string.IsNullOrEmpty(path) || path == "default_image.jpg" || (!path.Contains("/") && !path.Contains("\\")))
         {
             return "dotnet_bot.png"; 
         }
-        return path;
+
+        try
+        {
+            if (Path.IsPathRooted(path) && File.Exists(path))
+            {
+                return path;
+            }
+        }
+        catch
+        {
+        }
+
+        return "dotnet_bot.png";
     }
 
-    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        throw new NotImplementedException();
-    }
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
 }

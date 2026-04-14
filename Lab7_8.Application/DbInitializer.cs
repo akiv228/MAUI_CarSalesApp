@@ -21,7 +21,7 @@ public static class DbInitializer
 
         var random = new Random();
 
-        for (int i = 1; i <= 3; i++)
+        for (int i = 1; i <= 1; i++)
         {
             await unitOfWork.CarBrandRepository.AddAsync(new CarBrand
             {

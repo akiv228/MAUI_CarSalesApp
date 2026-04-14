@@ -29,7 +29,6 @@ public partial class AddCarBrandViewModel(IMediator mediator) : ObservableObject
             await Shell.Current.DisplayAlert("Ошибка", "Название не может быть пустым.", "OK");
             return;
         }
-
         if (string.IsNullOrWhiteSpace(Country))
         {
             await Shell.Current.DisplayAlert("Ошибка", "Страна не может быть пустой.", "OK");
@@ -46,10 +45,18 @@ public partial class AddCarBrandViewModel(IMediator mediator) : ObservableObject
         }
         else
         {
-            
             _request.CarBrand.Name = Name;
             _request.CarBrand.Country = Country;
-            await mediator.Send(_request);
+            
+            // явное приведение типа для Android
+            if (_request is AddCarBrandRequest addReq)
+            {
+                await mediator.Send(addReq);
+            }
+            else if (_request is EditCarBrandRequest editReq)
+            {
+                await mediator.Send(editReq);
+            }
         }
 
         await GoBack();

@@ -4,6 +4,7 @@ using Lab7_8.Application.CarBrandUseCases.Commands;
 using Lab7_8.Application.CarBrandUseCases.Queries;
 using Lab7_8.Application.CarModelUseCases.Commands;
 using Lab7_8.Application.CarModelUseCases.Queries;
+using Lab7_8.Domain.Entities;
 using Lab7_8.UI.Pages;
 using System.Collections.ObjectModel;
 
@@ -13,21 +14,28 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
 {
     private readonly IMediator _mediator = mediator;
 
-    [ObservableProperty]
-    ObservableCollection<CarBrand> brands = new();
+    [ObservableProperty] ObservableCollection<CarBrand> brands = new();
+    [ObservableProperty] ObservableCollection<CarModel> models = new();
+    [ObservableProperty] CarBrand? selectedCarBrand;
 
-    [ObservableProperty]
-    ObservableCollection<CarModel> models = new();
+  
+    public List<string> SortOptions { get; } = new()
+    {
+        "Без сортировки",
+        "Сначала дешевые",
+        "Сначала дорогие",
+        "Сначала старые",
+        "Сначала новые"
+    };
 
-    [ObservableProperty]
-    CarBrand? selectedCarBrand;
+    [ObservableProperty] 
+    string selectedSortOption = "Без сортировки";
+
 
     [RelayCommand]
     public async Task UpdateGroupList()
     {
-        
         int? currentBrandId = SelectedCarBrand?.Id;
-        
         var fetchedBrands = await _mediator.Send(new GetAllCarBrandsRequest());
         
         await MainThread.InvokeOnMainThreadAsync(() =>
@@ -35,15 +43,11 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
             Brands = new ObservableCollection<CarBrand>(fetchedBrands);
             if (currentBrandId.HasValue)
             {
-                // на мгновени отвязка старых данных
                 SelectedCarBrand = null; 
-                
-                // сразу привязка обратно
                 SelectedCarBrand = Brands.FirstOrDefault(b => b.Id == currentBrandId.Value);
             }
         });
         
-        // обновлем список принудительно
         await GetModels();
     }
 
@@ -51,10 +55,7 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
     public async Task UpdateMembersList() => await GetModels();
 
     [RelayCommand]
-    public async Task ShowDetails(CarModel model)
-    {
-        await GotoDetailsPage(model);
-    }
+    public async Task ShowDetails(CarModel model) => await GotoDetailsPage(model);
 
     [RelayCommand]
     public async Task AddCarBrand()
@@ -70,6 +71,17 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
                new AddCarModelRequest() { CarModel = new CarModel() { CarBrandId = SelectedCarBrand.Id } });
     }
 
+
+    [RelayCommand]
+    public void ApplySort()
+    {
+        if (Models == null || !Models.Any()) return;
+        
+    
+        var sorted = SortModels(Models);
+        Models = new ObservableCollection<CarModel>(sorted);
+    }
+
     private async Task GetModels()
     {
         if (SelectedCarBrand == null) 
@@ -80,11 +92,24 @@ public partial class CarBrandsViewModel(IMediator mediator) : ObservableObject
 
         var fetchedModels = await _mediator.Send(new GetByBrandCarModelsRequest(SelectedCarBrand.Id));
         
+        var sortedModels = SortModels(fetchedModels);
+
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
-            // пересоздаем весь объект 
-            Models = new ObservableCollection<CarModel>(fetchedModels);
+            Models = new ObservableCollection<CarModel>(sortedModels);
         });
+    }
+
+    private IEnumerable<CarModel> SortModels(IEnumerable<CarModel> unsortedModels)
+    {
+        return SelectedSortOption switch
+        {
+            "Сначала дешевые" => unsortedModels.OrderBy(m => m.Price),
+            "Сначала дорогие" => unsortedModels.OrderByDescending(m => m.Price),
+            "Сначала старые" => unsortedModels.OrderBy(m => m.Year),
+            "Сначала новые" => unsortedModels.OrderByDescending(m => m.Year),
+            _ => unsortedModels.OrderBy(m => m.Id) 
+        };
     }
 
     private async Task GotoDetailsPage(CarModel model)
